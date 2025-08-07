@@ -168,7 +168,7 @@
             if ("serviceWorker" in navigator) {
                 window.addEventListener("load", () => {
                     navigator.serviceWorker
-                        .register("/sw.js")
+                        .register("./sw.js")
                         .then((reg) => console.log("Service worker terdaftar.", reg))
                         .catch((err) => console.log("Pendaftaran service worker gagal:", err))
                 })
@@ -181,7 +181,9 @@
             // Check if PWA is already installed
             if (window.matchMedia('(display-mode: standalone)').matches) {
                 console.log('PWA is already installed')
-                document.getElementById("install-button").style.display = "none"
+                document.addEventListener('DOMContentLoaded', () => {
+                    document.getElementById("install-button").style.display = "none"
+                })
             }
 
             window.addEventListener("beforeinstallprompt", (e) => {
@@ -205,21 +207,24 @@
                     } else if (window.matchMedia('(display-mode: standalone)').matches) {
                         alert("PWA sudah terpasang!")
                     } else {
-                        alert("Browser tidak mendukung instalasi PWA atau kriteria PWA belum terpenuhi.\n\nPastikan:\n- Ada file manifest.json\n- Ada service worker\n- Menggunakan HTTPS atau localhost")
+                        alert("Browser tidak mendukung instalasi PWA atau kriteria PWA belum terpenuhi.\n\nPastikan:\n- Menggunakan HTTPS\n- Service Worker berjalan\n- Manifest valid\n\nCoba refresh halaman dan tunggu beberapa detik.")
                     }
                     return
                 }
 
                 try {
                     // Show the prompt
-                    deferredPrompt.prompt()
+                    const promptResult = await deferredPrompt.prompt()
+                    console.log("Prompt result:", promptResult)
                     
                     // Wait for the user to respond to the prompt
                     const { outcome } = await deferredPrompt.userChoice
+                    console.log("User choice:", outcome)
                     
                     if (outcome === "accepted") {
                         console.log("User accepted the install prompt")
                         alert("PWA berhasil diinstal!")
+                        document.getElementById("install-button").style.display = "none"
                     } else {
                         console.log("User dismissed the install prompt")
                         alert("Instalasi dibatalkan")
@@ -231,7 +236,6 @@
                 
                 // We've used the prompt, and can't use it again, throw it away
                 deferredPrompt = null
-                document.getElementById("install-button").style.display = "none"
             }
 
             // Hide install button if app is already installed
