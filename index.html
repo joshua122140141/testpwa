@@ -90,6 +90,10 @@
             <button id="install-button" onclick="installPwa()" class="install">📱 Install PWA ke Perangkat</button>
 
             <button onclick="pingApk()" class="secondary">1. Tes Koneksi (Ping)</button>
+            <button onclick="callPingGet()" class="secondary">2. Call /ping GET</button>
+            <button onclick="callTestPrint()" class="secondary">3. Call /testprint GET</button>
+            <button onclick="callDisplayPost()">4. Call /display POST</button>
+            <button onclick="callPrintEscpos()">5. Call /print POST (ESC/POS)</button>
 
             <hr style="margin: 20px 0; border: 1px solid #eee" />
 
@@ -134,13 +138,93 @@
              */
             async function pingApk() {
                 try {
-                    const response = await fetch("http://127.0.0.1:8080/ping")
+                    const response = await fetch("http://localhost:8080/ping")
                     const result = await response.text()
                     if (result === "pong") {
                         alert("Berhasil terhubung dengan aplikasi POS!")
                     }
                 } catch (error) {
-                    alert("Gagal terhubung ke aplikasi POS.")
+                    alert("Gagal terhubung ke aplikasi POS.: ", error.message)
+                }
+            }
+
+            /**
+             * Call /ping GET API
+             */
+            async function callPingGet() {
+                try {
+                    const response = await fetch("http://127.0.0.1:8080/ping", {
+                        method: "GET"
+                    })
+                    const result = await response.text()
+                    console.log("Response from /ping GET:", result)
+                    alert(`Response: ${result}`)
+                } catch (error) {
+                    console.error("Error calling /ping GET:", error)
+                    alert("Gagal memanggil /ping GET: " + error.message)
+                }
+            }
+
+            /**
+             * Call /testprint GET API
+             */
+            async function callTestPrint() {
+                try {
+                    const response = await fetch("http://127.0.0.1:8080/testprint", {
+                        method: "GET"
+                    })
+                    const result = await response.text()
+                    console.log("Response from /testprint GET:", result)
+                    alert(`Response: ${result}`)
+                } catch (error) {
+                    console.error("Error calling /testprint GET:", error)
+                    alert("Gagal memanggil /testprint GET: " + error.message)
+                }
+            }
+
+            /**
+             * Call /display POST API with HTML content
+             */
+            async function callDisplayPost() {
+                const htmlContent = `<!doctype html><style>body{font-family:'Courier New',monospace;background-color:#fff;color:#000;padding:20px;margin:0;border:5px solid #333;box-sizing:border-box;height:100vh}h2{text-align:center;margin-bottom:20px}table{width:100%;border-collapse:collapse;font-size:24px}td{padding:8px 0}.item{text-align:left}.price{text-align:right}hr{border:1px dashed #555;margin:15px 0}.total td{font-weight:700;padding-top:15px;font-size:28px}</style><h2>-- Struk Belanja --</h2><table><tr><td class=item>Kopi Latte<td class=price>28.000<tr><td class=item>Croissant<td class=price>18.000</table><hr><table><tr class=total><td class=item>TOTAL<td class=price>46.000</table>`
+                
+                try {
+                    const response = await fetch("http://127.0.0.1:8080/display", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "text/plain; charset=utf-8"
+                        },
+                        body: htmlContent
+                    })
+                    const result = await response.text()
+                    console.log("Response from /display POST:", result)
+                    alert("Berhasil mengirim HTML ke layar display")
+                } catch (error) {
+                    console.error("Error calling /display POST:", error)
+                    alert("Gagal memanggil /display POST: " + error.message)
+                }
+            }
+
+            /**
+             * Call /print POST API with ESC/POS commands
+             */
+            async function callPrintEscpos() {
+                const escposData = "\u001B\u0040\u001B\u0061\u0001\u001D\u0021\u0011SIANG MALAM\n\u001D\u0021\u0000Jl. Teknologi No. 1\nTelp: 0812-3456-7890\n\n\u001B\u0061\u0000--------------------------------\nKasir: Budi      08/08/25 17:21\n--------------------------------\nNasi Goreng Spesial      25.000\n  1 x 25.000\nEs Teh Manis              5.000\n  1 x 5.000\nKerupuk Udang (x2)        6.000\n  2 x 3.000\n--------------------------------\n\u001B\u0061\u0000Subtotal                 36.000\n\u001B\u0045\u0001TOTAL                   Rp 36.000\n\u001B\u0045\u0000\n\u001B\u0061\u0001Terima Kasih!\nLayanan Pelanggan: cs@siangmalam.com\n\n\n\u001D\u0056\u0042\u0000"
+                
+                try {
+                    const response = await fetch("http://127.0.0.1:8080/print", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "text/plain; charset=utf-8"
+                        },
+                        body: escposData
+                    })
+                    const result = await response.text()
+                    console.log("Response from /print POST:", result)
+                    alert("Berhasil mengirim perintah ESC/POS untuk print")
+                } catch (error) {
+                    console.error("Error calling /print POST:", error)
+                    alert("Gagal memanggil /print POST: " + error.message)
                 }
             }
 
